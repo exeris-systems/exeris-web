@@ -16,39 +16,42 @@ descriptions are in `content/meta/seo.json`. The IR is the source a CMS or Studi
 unchanged.
 
 `prebuild` regenerates `src/app/generated` from those documents with `exeris-gen`
-(`@exeris/codegen-ts` 0.10.0, pinned in `package.json`; settings in `exeris-codegen.json`). Every
+(`@exeris/codegen-ts`, pinned in `package.json`; settings in `exeris-codegen.json`). Every
 page is the component the generator emits, and the generated tree is neither committed nor edited.
 
 The generator writes the pages, their routes and the binding of each block's props; it does not
 write what renders the blocks or the application around them. Almost every block of the IR is a
 `CUSTOM` block, rendered by a component of `src/app/blocks/`, because the generator's built-in
-block types are generic containers: a `HERO`, `CARD` or `GRID` lays out its children with the UI
-kit's classes and has no typed props such as an eyebrow, a lede or a list of calls to action. The shell (navigation, footer, command palette), the SEO
-strategy, the build-time data the blocks read and the static prerender setup are the site's own
-code. Each of those moves into the generator once it can emit it, and the site then deletes its
+block types say less than the site's blocks do: a `HERO` titles itself with an `<h2>`, a `CARD` has
+no tone, tags or list of points, a link with a fragment (`/pricing#contact`) in either loses its
+anchor, and none of them resolves a `{…}` token. The shell (navigation, footer, command palette),
+the SEO strategy, the build-time data the blocks read and the static prerender setup are the site's
+own code. Each of those moves into the generator once it can emit it, and the site then deletes its
 copy.
 
 How the site uses the generator today:
 
 - `scaffold: false` writes the pages, their routes and `view.routes.ts` and no app around them;
-  `src/app/app.routes.ts` spreads `viewRoutes`, and the prerender list in `app.routes.server.ts`
-  is built from the same array.
-- `customBlocks` maps each `CUSTOM` block's `customType` to the standalone component in
-  `src/app/blocks` that renders it; the generated page imports the component and binds the
-  block's `props` JSON to its `props` input. A block that lays out children receives them as
-  projected content (`<ng-content />`). The content check fails when a block in
-  `src/app/blocks/names.ts` has no entry or an entry points at a file that does not export its
-  class.
+  `src/app/app.routes.ts` spreads `viewRoutes` and, last, `notFoundRoutes`, which answers any
+  other path with the view routed at `404`; `app.routes.server.ts` spreads the generated prerender
+  list, `viewServerRoutes`.
+- Every view declares `layout: "site"`. The generated `layouts/site.layout.ts` holds the
+  document's only `<main>`, around the routed page.
+- A `CUSTOM` block's component is the file directly in `src/app/blocks` (`customBlocksDir`) whose
+  selector is the block's `customType` in kebab case (`ExCardGrid`, `ex-card-grid`); the generated
+  page imports the component and binds the block's `props` JSON to its `props` input. A block that
+  lays out children receives them as projected content (`<ng-content />`). The content check fails
+  when a block in `src/app/blocks/names.ts` has no such file, or more than one.
 - `viewHeading: "none"`: the first block of every page carries the page `<h1>`; the generator adds
   none.
 - The generator owns the files in `src/app/generated/.exeris-codegen-manifest`: it rewrites them
   when the IR changes and prunes the pages of a deleted view.
 - SEO titles, descriptions and canonical URLs are not part of the IR. `SeoTitleStrategy` sets
-  them from `content/meta/seo.json` by view name; `npm run index` writes
-  `src/data/view-routes.json` (route path to view name) for it.
+  them from `content/meta/seo.json` by view name, which it reads from the `view` entry the
+  generator writes in each route's data.
 - The static prerender setup is the site's own (`main.server.ts`, `app.config.server.ts`,
-  `app.routes.server.ts`): `render: "ssg"` belongs to the generator's app scaffold, which this site
-  does not use.
+  `app.routes.server.ts`), and so are `404.html`, `sitemap.xml` and `robots.txt`
+  (`scripts/postbuild.mjs`): with `scaffold: false`, `render: "ssg"` adds only the prerender list.
 
 ## Brand and theme
 

@@ -14,9 +14,11 @@
 //  - a SKU card names an id the SKU registry lacks, or a SKU with a public repository has no card;
 //  - the README summary of a public cap repository, which its card shows, uses readiness wording;
 //  - the copy the docs and lab applications author uses readiness wording;
-//  - exeris-codegen.json customBlocks does not map a CUSTOM block to a component file that exports it.
+//  - a CUSTOM block of names.ts has no component, or more than one, in src/app/blocks that declares
+//    its selector and exports its class, or exeris-codegen.json customBlocks names a block that
+//    names.ts does not.
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -250,6 +252,32 @@ export function propsNumberErrors(props, at, { patterns = allowlist(), useClaim 
   return errors;
 }
 
+/** The element a CUSTOM block renders as, which is also its component's selector: ExCardGrid → ex-card-grid. */
+export function blockSelector(name) {
+  return name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
+}
+
+/**
+ * The CUSTOM blocks without exactly one component: a file that declares the block's selector and
+ * exports a class after it. The generator resolves a block the same way.
+ */
+export function blockComponentErrors(names, files) {
+  const errors = [];
+  for (const name of names) {
+    const selector = blockSelector(name);
+    const declared = new RegExp(`\\bselector:\\s*'${selector}'`);
+    const found = files.filter(({ source }) => declared.test(source));
+    if (found.length !== 1) {
+      const where = found.length ? `${found.length} files declare` : 'no file in src/app/blocks declares';
+      errors.push(`names.ts: ${name}: ${where} the selector '${selector}'${found.length ? `: ${found.map((f) => f.file).join(', ')}` : ''}`);
+      continue;
+    }
+    const [{ file, source }] = found;
+    if (!/\bexport class \w/.test(source.slice(source.search(declared)))) errors.push(`${file}: declares '${selector}' and exports no class after it`);
+  }
+  return errors;
+}
+
 export function checkContent({ lock = readJson('content/meta/claims.lock.json') } = {}) {
   const errors = [];
   const claims = readJson('src/data/claims.json').claims;
@@ -352,18 +380,13 @@ export function checkContent({ lock = readJson('content/meta/claims.lock.json') 
     }, '');
   }
 
-  // The generator's customBlocks map must name every CUSTOM block, each from a file that exports it.
-  const codegen = readJson('exeris-codegen.json');
-  const mapped = codegen.customBlocks ?? {};
-  for (const name of blocks.all) {
-    const entry = mapped[name];
-    if (!entry) { errors.push(`exeris-codegen.json: customBlocks has no entry for ${name}`); continue; }
-    // The import is written into src/app/generated/pages/<view>.component.ts, two levels below src/app.
-    const resolved = `${join(ROOT, 'src/app', entry.import.replace(/^\.\.\/\.\.\//, ''))}.ts`;
-    if (!existsSync(resolved)) errors.push(`exeris-codegen.json: ${name} imports ${entry.import}, which does not exist`);
-    else if (!new RegExp(`export class ${entry.symbol}\\b`).test(readFileSync(resolved, 'utf8'))) errors.push(`exeris-codegen.json: ${entry.import} does not export ${entry.symbol}`);
+  // Every CUSTOM block has its component, whether or not a page uses it yet: the generator only
+  // looks up the blocks the views name.
+  const blockFiles = walkDir('src/app/blocks').filter((f) => f.endsWith('.ts')).map((file) => ({ file, source: read(file) }));
+  errors.push(...blockComponentErrors(blocks.all, blockFiles));
+  for (const name of Object.keys(readJson('exeris-codegen.json').customBlocks ?? {})) {
+    if (!blocks.all.has(name)) errors.push(`exeris-codegen.json: customBlocks names ${name}, which is not in names.ts`);
   }
-  for (const name of Object.keys(mapped)) if (!blocks.all.has(name)) errors.push(`exeris-codegen.json: customBlocks names ${name}, which is not in names.ts`);
 
   // Claim lock: the copy of every claim in use must equal the locked copy.
   for (const key of used) {

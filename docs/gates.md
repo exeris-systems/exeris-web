@@ -15,8 +15,9 @@ last-verified: 2026-10-29
   appears in `content/` or `src/content/` outside a claim reference or an entry of
   `content/meta/number-allowlist.json`, each of which names its source; a view names only known
   `CUSTOM` blocks, gives children only to a block that lays them out, uses only known count
-  tokens and has an entry in `content/meta/seo.json`; every `CUSTOM` block is mapped to its
-  component in `exeris-codegen.json`.
+  tokens and has an entry in `content/meta/seo.json`; every `CUSTOM` block of
+  `src/app/blocks/names.ts` has exactly one component in `src/app/blocks/` that declares its
+  selector and exports its class.
 - **SKU cards** (`scripts/check-content.mjs`): a card names a SKU of the registry, and every SKU
   with a public repository has an authored card.
 - **Repository summaries** (`scripts/check-content.mjs`): the README sentence a cap card shows is

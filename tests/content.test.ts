@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error -- plain ESM module without type declarations
-import { checkContent, propsNumberErrors, repoSummaryErrors, skuCardErrors, strayNumbers } from '../scripts/check-content.mjs';
+import { blockComponentErrors, checkContent, propsNumberErrors, repoSummaryErrors, skuCardErrors, strayNumbers } from '../scripts/check-content.mjs';
 
 describe('content gate', () => {
   it('passes on the committed content', () => {
@@ -45,6 +45,27 @@ describe('content gate', () => {
     const { errors } = checkContent({ lock });
     expect(errors.length).toBe(used.length);
     expect(errors[0]).toMatch(/changed upstream/);
+  });
+
+  describe('CUSTOM block components', () => {
+    const file = (name: string, source: string) => ({ file: name, source });
+    const good = file('card-grid.block.ts', "@Component({ selector: 'ex-card-grid' })\nexport class CardGridComponent {}");
+
+    it('accepts one exported component per block', () => {
+      expect(blockComponentErrors(['ExCardGrid'], [good])).toEqual([]);
+    });
+
+    it('fails on a block no file declares, a prefix of another selector included', () => {
+      expect(blockComponentErrors(['ExCard'], [good])).toEqual([expect.stringMatching(/ExCard: no file .* 'ex-card'/)]);
+    });
+
+    it('fails on a selector two files declare', () => {
+      expect(blockComponentErrors(['ExCardGrid'], [good, { ...good, file: 'copy.ts' }])).toEqual([expect.stringMatching(/2 files declare .*card-grid\.block\.ts, copy\.ts/)]);
+    });
+
+    it('fails on a component whose class is not exported', () => {
+      expect(blockComponentErrors(['ExCardGrid'], [file('x.ts', "@Component({ selector: 'ex-card-grid' })\nclass X {}")])).toEqual([expect.stringMatching(/exports no class/)]);
+    });
   });
 
   describe('SKU cards', () => {

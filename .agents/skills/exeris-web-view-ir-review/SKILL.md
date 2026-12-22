@@ -16,7 +16,7 @@ plan.
 2. **Bypass.** A new component or route that renders a page the IR could express → rule 2. Name
    the IR construct that would have expressed it.
 3. **Blocks.** For each new or changed `CUSTOM` block: a standalone component in `src/app/blocks/`,
-   named in `names.ts`, mapped by `customType` in `exeris-codegen.json`; children by projection
+   named in `names.ts`, whose selector is the `customType` in kebab case; children by projection
    (rule 3).
 4. **Generator gaps.** A workaround for something the generator should emit → rule 4. The pull
    request names the `exeris-tooling` change or issue.

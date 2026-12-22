@@ -52,6 +52,18 @@
     {
       "pattern": "Node 22",
       "source": "The generated Angular v22 application targets Node 22+ (exeris-tooling README \"Requirements\")."
+    },
+    {
+      "pattern": "localhost:8000",
+      "source": "Host port of the front end in the docker-compose.yml the initializr writes (exeris-tooling, exeris-initializr)."
+    },
+    {
+      "pattern": "timeout = \"P30D\"",
+      "source": "The saga timeout in the Order.java that exeris-initializr --durable-saga writes, quoted as code."
+    },
+    {
+      "pattern": "@SagaStep\\(order = [123],",
+      "source": "The step order in the Order.java that exeris-initializr --durable-saga writes, quoted as code."
     }
   ]
 }

@@ -3,7 +3,6 @@ import { Meta, Title } from '@angular/platform-browser';
 import { TitleStrategy, type RouterStateSnapshot } from '@angular/router';
 import seoJson from '../../../content/meta/seo.json';
 import { SITE_NAME, SITE_URL } from '../../content/site';
-import viewRoutesJson from '../../data/view-routes.json';
 
 interface PageSeo {
   readonly title: string;
@@ -14,11 +13,11 @@ interface PageSeo {
 const SEO = seoJson as Readonly<Record<string, PageSeo>>;
 const SOCIAL_IMAGE = `${SITE_URL}/assets/brand/exeris-social-1200x630.png`;
 
-const VIEW_BY_ROUTE = viewRoutesJson as Readonly<Record<string, string>>;
-
-/** The view a URL renders, by its route path; any other path is answered by the not-found view. */
-function viewName(url: string): string {
-  return VIEW_BY_ROUTE[url.split(/[?#]/)[0].replace(/^\/+|\/+$/g, '')] ?? 'not-found';
+/** The view a navigation ends in, which the generator names in the data of the view's route. */
+function viewName(snapshot: RouterStateSnapshot): string {
+  let route = snapshot.root;
+  while (route.firstChild) route = route.firstChild;
+  return route.data['view'] as string;
 }
 
 /**
@@ -33,7 +32,7 @@ export class SeoTitleStrategy extends TitleStrategy {
   private readonly document = inject(DOCUMENT);
 
   override updateTitle(snapshot: RouterStateSnapshot): void {
-    const name = viewName(snapshot.url);
+    const name = viewName(snapshot);
     const seo = SEO[name];
     if (!seo) throw new Error(`content/meta/seo.json has no entry for view "${name}"`);
     const path = snapshot.url.split(/[?#]/)[0];
