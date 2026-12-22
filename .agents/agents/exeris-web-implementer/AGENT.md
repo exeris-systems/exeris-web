@@ -27,7 +27,7 @@ policy is the right one.
 - **A new page** → the `page-authoring` workflow: document, SEO entry, sitemap source, then the
   gates.
 - **Something the IR cannot express** → a `CUSTOM` block: a standalone component in
-  `src/app/blocks/`, named in `names.ts`, mapped in `exeris-codegen.json` `customBlocks`. If it is
+  `src/app/blocks/` whose selector is the `customType` in kebab case, named in `names.ts`. If it is
   a gap every consumer of the generator would hit, the fix belongs in `exeris-tooling` — say so.
 - **A figure** → a claim reference (`L12.absolute`). If the claim does not exist, it is added to the
   register in `exeris-benchmarks` first; the site does not get ahead of its evidence.

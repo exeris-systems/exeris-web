@@ -12,8 +12,7 @@ Page: $ARGUMENTS
 
 1. **Plan from the IR.** Read two existing documents in `content/views/` that resemble the page,
    and build it from the block types they use. A `CUSTOM` block is the exception: add one only for
-   something no IR block expresses, and register it (`src/app/blocks/`, `names.ts`,
-   `exeris-codegen.json`).
+   something no IR block expresses, and register it (`src/app/blocks/`, `names.ts`).
 2. **Write the document** at `content/views/view_<name>.json`. The first block carries the `<h1>`.
 3. **Copy.** Every figure is a claim reference; every availability sentence is true at the
    registry's status; versions are tokens. If the page needs a claim the register does not have,

@@ -1,6 +1,5 @@
 import type { Routes } from '@angular/router';
-import { viewRoutes } from './generated/view.routes';
-import { NotFoundPageComponent } from './generated/pages/not-found.component';
+import { notFoundRoutes, viewRoutes } from './generated/view.routes';
 
-/** One route per authored view, as the generator emits them, and the not-found fallback. */
-export const routes: Routes = [...viewRoutes, { path: '**', component: NotFoundPageComponent }];
+/** One route per authored view and the not-found fallback, as the generator emits them. */
+export const routes: Routes = [...viewRoutes, ...notFoundRoutes];

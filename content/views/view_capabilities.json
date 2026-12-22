@@ -55,7 +55,7 @@
                 "binding": {
                   "source": "STATIC"
                 },
-                "props": "The cap requires nothing and owns no resources, so it declares no requires and no lifecycle: an edge that is not true would change the composition order of every SKU that includes it."
+                "props": "{\"markdown\": \"The cap requires nothing and owns no resources, so it declares no requires and no lifecycle: an edge that is not true would change the composition order of every SKU that includes it.\"}"
               }
             ]
           },

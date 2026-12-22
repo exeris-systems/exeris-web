@@ -12,9 +12,9 @@ unchanged, so a page that bypasses it is a page no tool can edit. How the pipeli
    deleted view. Change the document, not the output.
 2. **A page the IR can express is a view document.** Reaching the same visible result with a
    hand-written component or route is a bypass.
-3. **A `CUSTOM` block goes through the registry.** Its `customType` is mapped in
-   `exeris-codegen.json` `customBlocks` to a standalone component in `src/app/blocks/`, and named
-   in `src/app/blocks/names.ts`. A block that lays out children receives them by projection.
+3. **A `CUSTOM` block goes through the registry.** Its `customType` is named in
+   `src/app/blocks/names.ts`, and one standalone component directly in `src/app/blocks/` has it, in
+   kebab case, as its selector; the generator finds the component by that selector. A block that lays out children receives them by projection.
 4. **A generator gap is fixed in `exeris-tooling`.** When the IR cannot express something, the
    change is to the generator, named in the pull request. A workaround here that stays is debt.
 5. **The first block carries the `<h1>`.** `viewHeading` is `none`; the generator adds no heading.
@@ -26,7 +26,8 @@ unchanged, so a page that bypasses it is a page no tool can edit. How the pipeli
 
 ## Verification
 
-- `npm run check:content`: every `CUSTOM` block mapped, every mapping pointing at an exported class.
+- `npm run check:content`: every `CUSTOM` block has exactly one component that declares its
+  selector and exports its class.
 - `npm run check:views`: determinism.
 - `scripts/verify-dist.mjs`: per-route HTML with title, description, canonical and Open Graph tags,
   and no unresolved content token.

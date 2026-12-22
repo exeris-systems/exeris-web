@@ -7,6 +7,7 @@
     "kind": "PAGE",
     "route": "404",
     "title": "Page not found",
+    "layout": "site",
     "regions": [
       {
         "slot": "main",
