@@ -21,13 +21,11 @@ export const CUSTOM_BLOCKS = [
   'ExLayerBreakdown',
   'ExPageHeader',
   'ExPlatformMap',
-  'ExPricingTiers',
   'ExRepoGrid',
   'ExSectionHead',
   'ExSkuCards',
   'ExStepGrid',
   'ExTierDeep',
-  'ExTwoLevels',
   'ExWallDiagram',
 ] as const;
 
