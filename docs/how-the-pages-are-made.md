@@ -4,7 +4,7 @@ type: explanation
 visibility: public
 owning-repo: exeris-web
 status: active
-last-verified: 2026-12-22
+last-verified: 2026-10-29
 ---
 
 # How the pages of exeris.eu are made
